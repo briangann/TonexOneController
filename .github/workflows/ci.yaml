@@ -73,3 +73,15 @@ jobs:
             source/build_*/**/*.bin
             source/build_*/flasher_args.json
           if-no-files-found: error
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skin order check
+        run: python3 tests/check_skin_order.py
+      - name: Host unit tests
+        run: |
+          cmake -S tests -B tests/build
+          cmake --build tests/build
+          ctest --test-dir tests/build --output-on-failure
