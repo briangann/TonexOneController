@@ -1,6 +1,6 @@
 # Host Test Coverage Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Add a host-side test foundation (Catch2 unit tests + skin-order check) for the Tonex Controller that runs in CI without ESP-IDF or hardware.
 
@@ -40,7 +40,7 @@ Failure modes the spec implies but whose tests are not obvious from the spec's t
 - Consumes: `source/main/control.h` (`enum Skins`), `source/skin_images/16bit/build_skins.py` and `source/skin_images/16bitswapped/build_skins.py` (the `files` lists; each entry's enum name is in a trailing comment).
 - Produces: a script that exits 0 when both scripts' order matches the enum, exits 1 with a side-by-side diff otherwise. Task 6's CI job invokes `python3 tests/check_skin_order.py`.
 
-- [ ] **Step 1: Write `tests/check_skin_order.py`**
+- [x] **Step 1: Write `tests/check_skin_order.py`**
 
 Python 3, stdlib only. Parse `enum Skins` from `control.h` (entries are `NAME,` lines; the final `SKIN_MAX` has no comma, so a `NAME,` regex excludes it naturally). Parse each `build_skins.py` `files` list: entries are `"file.bin",  # ENUM_NAME` — capture the enum name from the trailing comment. Compare list-to-list (order AND set). On mismatch, print `MISMATCH: <path>` then a per-position diff (`!!` marker on differing rows) and exit 1. On success print `OK: 2 build script(s) match enum Skins (N entries)` and exit 0. Resolve paths relative to the script location (`Path(__file__).resolve().parent.parent` is the repo root).
 
@@ -106,19 +106,19 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 2: Run it — verify it passes on the current tree**
+- [x] **Step 2: Run it — verify it passes on the current tree**
 
 Run: `python3 tests/check_skin_order.py`
 Expected: `OK: 2 build script(s) match enum Skins (50 entries)`, exit 0.
 
-- [ ] **Step 3: Verify it detects an order-only mismatch (Review Focus 5)**
+- [x] **Step 3: Verify it detects an order-only mismatch (Review Focus 5)**
 
 Temporarily swap the two trailing comment names of the first two entries in `source/skin_images/16bit/build_skins.py` (change `# AMP_SKIN_JCM,` to `# AMP_SKIN_SILVERFACE,` and vice versa — filenames untouched, so the set is preserved but the order is not).
 Run: `python3 tests/check_skin_order.py`
 Expected: `MISMATCH: .../16bit/build_skins.py` with `!!` on positions 0 and 1, exit 1.
 Then `git checkout -- source/skin_images/16bit/build_skins.py` to revert, and re-run to confirm it passes again.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add tests/check_skin_order.py
@@ -204,11 +204,11 @@ uint32_t test_stubs_get_slot_b(int i);
 
 **`stub_impl.c`**: implements the API above (static recording arrays, generous fixed capacity e.g. 64 entries) plus the boundary functions the real sources call, declared in the real headers: `usb_get_connected_modeller_type()`, `usb_get_max_presets_for_connected_modeller()`, `usb_modify_parameter()`, `usb_load_preset_to_slot_a()`, `usb_load_preset_to_slot_b()`, `control_get_pc_map()` (returns pointer to the static 128-byte map), `control_request_preset_index()`, `control_request_preset_up()`, `control_request_preset_down()`, `control_request_ab_bank_up()`, `control_request_ab_bank_down()`, `control_trigger_tap_tempo()`, `control_get_current_preset_index()`, `control_request_tuner()`. Includes `usb_comms.h` and `control.h` (real headers) inside `extern "C"` is not needed here — this file is C; just include them normally.
 
-- [ ] **Step 1: Vendor Catch2 v3.5.2**
+- [x] **Step 1: Vendor Catch2 v3.5.2**
 
 Download the Catch2 v3.5.2 release tarball and copy `extras/catch_amalgamated.hpp`, `extras/catch_amalgamated.cpp`, and `LICENSE.txt` into `tests/third_party/catch2/`. Verify the copied header starts with the `// Catch v3.5.2` banner comment.
 
-- [ ] **Step 2: Write the stub headers, `stub_impl.h`, `stub_impl.c`, and `tests/CMakeLists.txt`**
+- [x] **Step 2: Write the stub headers, `stub_impl.h`, `stub_impl.c`, and `tests/CMakeLists.txt`**
 
 `CMakeLists.txt` (exact structure):
 
@@ -224,7 +224,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Stage the real production sources into a header-free directory: the C
 # preprocessor searches the .c file's own directory before -I paths, so
 # compiling them in place would pick up the real display.h / main.h.
-set(SOURCE_MAIN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../source/main)
+set(SOURCE_MAIN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../source/main)
 set(STAGE_DIR ${CMAKE_BINARY_DIR}/staged)
 file(MAKE_DIRECTORY ${STAGE_DIR})
 set(STAGED_SOURCES
@@ -262,7 +262,7 @@ add_test(NAME host_tests COMMAND host_tests)
 
 If the C compiler rejects something at C99, bump `CMAKE_C_STANDARD` (note it in the commit message).
 
-- [ ] **Step 3: Write the smoke test TUs**
+- [x] **Step 3: Write the smoke test TUs**
 
 `tests/test_midi_helper.cpp`:
 
@@ -284,7 +284,7 @@ TEST_CASE("harness smoke: boolean midi 127 -> 1.0", "[smoke]") {
 
 `tests/test_midi_tonex.cpp` and `tests/test_midi_valeton.cpp`: a single placeholder test each so the TUs are not empty (e.g. `TEST_CASE("placeholder", "[placeholder]") { SUCCEED(); }`) — Tasks 4-5 replace them.
 
-- [ ] **Step 4: Build and run — verify the five real sources compile on the host**
+- [x] **Step 4: Build and run — verify the five real sources compile on the host**
 
 Run:
 ```
@@ -295,7 +295,7 @@ ctest --test-dir tests/build --output-on-failure
 Expected: clean build; `1/1 Test #1: host_tests ... Passed`.
 If a real source fails to compile, the missing piece is almost always another stub header declaration the compiler reports — add it to the stubs (plain C) and rebuild. Do NOT modify anything under `source/`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tests/
@@ -335,7 +335,7 @@ extern "C" {
 }
 ```
 
-- [ ] **Step 1: Write the test cases**
+- [x] **Step 1: Write the test cases**
 
 All tests start with `test_stubs_reset()`. Use `Approx` for floats.
 
@@ -356,7 +356,7 @@ All tests start with `test_stubs_reset()`. Use `Approx` for floats.
 - `[incoming]` "CC then timestamp then PC in one buffer" (Review Focus 1): Tonex; pc map `{0, 10, 20, 30}`; buffer `{0xB0, 87, 0, 0x82, 0xC0, 2}` → returns 1; `test_stubs_preset_up_count() == 1`; `test_stubs_preset_index_count() == 1`; `test_stubs_get_preset_index(0) == 20`.
 - `[incoming]` "exact-length buffer, no trailing byte" (Review Focus 2): Tonex; buffer `{0xB0, 87, 0}` (exactly one CC, nothing after) → returns 1; `test_stubs_preset_up_count() == 1`.
 
-- [ ] **Step 2: Build and run**
+- [x] **Step 2: Build and run**
 
 Run:
 ```
@@ -365,7 +365,7 @@ ctest --test-dir tests/build --output-on-failure
 ```
 Expected: PASS (these characterize existing behavior; the dispatcher source is unchanged). If a case fails, the expected value disagrees with the source — re-read the relevant section of `source/main/midi_helper.c` and correct the test (never the production code).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add tests/test_midi_helper.cpp
@@ -402,7 +402,7 @@ extern "C" {
 }
 ```
 
-- [ ] **Step 1: Write the test cases**
+- [x] **Step 1: Write the test cases**
 
 All tests start with `test_stubs_reset()`; set modeller `AMP_MODELLER_TONEX_ONE` where a call consults the connected type.
 
@@ -417,7 +417,7 @@ All tests start with `test_stubs_reset()`; set modeller `AMP_MODELLER_TONEX_ONE`
 - `[tonex]` "adjust: CC 127 preset index boundary" (Review Focus 3): `test_stubs_set_max_presets(100)`. CC 127 value 99 → `test_stubs_preset_index_count() == 1`, `test_stubs_get_preset_index(0) == 99`. Reset stubs, `test_stubs_set_max_presets(100)`; CC 127 value 100 → `test_stubs_preset_index_count() == 0` (still `ESP_OK`).
 - `[tonex]` "adjust: unsupported CC -> ESP_FAIL": CC 126 → `ESP_FAIL`, `test_stubs_modify_param_count() == 0`.
 
-- [ ] **Step 2: Build and run**
+- [x] **Step 2: Build and run**
 
 Run:
 ```
@@ -426,7 +426,7 @@ ctest --test-dir tests/build --output-on-failure
 ```
 Expected: PASS. Any failure = expected value disagrees with the mapping table — re-read `source/main/midi_helper_tonex.c` and correct the test, never the production code.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add tests/test_midi_tonex.cpp
@@ -462,7 +462,7 @@ extern "C" {
 }
 ```
 
-- [ ] **Step 1: Write the test cases**
+- [x] **Step 1: Write the test cases**
 
 All tests start with `test_stubs_reset()`; set modeller `AMP_MODELLER_VALETON_GP5` where a call consults the connected type.
 
@@ -473,7 +473,7 @@ All tests start with `test_stubs_reset()`; set modeller `AMP_MODELLER_VALETON_GP
 - `[valeton]` "adjust: CC 127 preset index boundary" (Review Focus 3): `test_stubs_set_max_presets(100)`. CC 127 value 99 → `test_stubs_preset_index_count() == 1`, index 99. Reset stubs, `test_stubs_set_max_presets(100)`; CC 127 value 100 → `test_stubs_preset_index_count() == 0`.
 - `[valeton]` "adjust: unsupported CC (126 gap) -> ESP_FAIL": CC 126 → `ESP_FAIL`, no param change.
 
-- [ ] **Step 2: Build and run**
+- [x] **Step 2: Build and run**
 
 Run:
 ```
@@ -482,7 +482,7 @@ ctest --test-dir tests/build --output-on-failure
 ```
 Expected: PASS. Any failure = expected value disagrees with the mapping table — re-read `source/main/midi_helper_valeton.c` and correct the test, never the production code.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add tests/test_midi_valeton.cpp
@@ -501,7 +501,7 @@ git commit -m "test: add Valeton MIDI mapping tests"
 - Consumes: `tests/check_skin_order.py` (Task 1) and the `tests/` CMake project (Tasks 2-5).
 - Produces: CI coverage for everything above.
 
-- [ ] **Step 1: Add the `tests` job to `.github/workflows/ci.yaml`**
+- [x] **Step 1: Add the `tests` job to `.github/workflows/ci.yaml`**
 
 Add as a sibling of the existing `extract-config`/`build` jobs (no `needs` — runs in parallel with the build matrix):
 
@@ -519,9 +519,9 @@ Add as a sibling of the existing `extract-config`/`build` jobs (no `needs` — r
           ctest --test-dir tests/build --output-on-failure
 ```
 
-- [ ] **Step 2: Append `tests/build/` to the root `.gitignore`**
+- [x] **Step 2: Append `tests/build/` to the root `.gitignore`**
 
-- [ ] **Step 3: Verify**
+- [x] **Step 3: Verify**
 
 Run the local equivalents of both CI steps and confirm they pass:
 ```
@@ -530,7 +530,7 @@ cmake -S tests -B tests/build && cmake --build tests/build && ctest --test-dir t
 ```
 Validate the workflow YAML parses: `python3 -c "import yaml,sys; yaml.safe_load(open('.github/workflows/ci.yaml'))"` (if PyYAML is unavailable, `ruby -ryaml -e "YAML.load_file('.github/workflows/ci.yaml')"` or a careful `git diff` review). The GitHub run itself is the final verification — note in the commit message that the job is new.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add .github/workflows/ci.yaml .gitignore
