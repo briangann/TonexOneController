@@ -8,3 +8,6 @@ build_distrib/temp
 
 # superpowers SDD workspace (scratch)
 .superpowers/
+
+# host test build output
+tests/build/
