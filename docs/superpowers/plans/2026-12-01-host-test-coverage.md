@@ -146,12 +146,12 @@ git commit -m "test: add skin order check script"
 
 **Stub header contents** (all plain C, `#pragma once`):
 
-- `esp_types.h`: `typedef int esp_err_t;`, `#define ESP_OK 0`, `#define ESP_FAIL (-1)`. (The only ESP-IDF error constants the five sources use — verified.)
+- `esp_types.h`: `#include <stdint.h>` (the real project headers use uint8_t/uint16_t with no includes of their own — the real IDF `esp_types.h` is what provides stdint in firmware builds), `typedef int esp_err_t;`, `#define ESP_OK 0`, `#define ESP_FAIL (-1)`. (The only ESP-IDF error constants the five sources use — verified.)
 - `esp_log.h`: `#include "esp_types.h"`; `ESP_LOGE/W/I/D(TAG, fmt, ...)` → empty variadic macros; `ESP_LOG_BUFFER_HEX(TAG, buf, len)` → empty.
 - `esp_check.h`: `#include "esp_types.h"`; `ESP_RETURN_ON_ERROR(x, TAG, ret)` and `ESP_RETURN_IF_ERROR(x)` → empty (the five sources do not use them; near-empty is fine).
 - `sdkconfig.h`: empty. The only `CONFIG_*` the sources use is `CONFIG_TONEX_CONTROLLER_DISPLAY_FULL_UI` inside `#if` guards in `midi_helper_tonex.c` — leaving it undefined excludes that tuner-UI hook (a display concern, out of scope).
-- `freertos/FreeRTOS.h`: `#define pdTRUE 1`, `#define pdFALSE 0`, `#define pdMS_TO_TICKS(ms) (ms)`, `typedef unsigned long TickType_t;`.
-- `freertos/semphr.h`: `typedef void* SemaphoreHandle_t;`, `SemaphoreHandle_t xSemaphoreCreateMutex(void);` (returns `(void*)1`), `BaseType_t xSemaphoreTake(SemaphoreHandle_t, TickType_t);` (always returns `pdTRUE`), `BaseType_t xSemaphoreGive(SemaphoreHandle_t);` (returns `pdTRUE`). `typedef int BaseType_t;` (in `FreeRTOS.h`).
+- `freertos/FreeRTOS.h`: `#define pdTRUE 1`, `#define pdFALSE 0`, `#define pdMS_TO_TICKS(ms) (ms)`, `typedef unsigned long TickType_t;`, `typedef int BaseType_t;`.
+- `freertos/semphr.h`: `#include "freertos/FreeRTOS.h"`; `typedef void* SemaphoreHandle_t;`, `SemaphoreHandle_t xSemaphoreCreateMutex(void);` (returns `(void*)1`), `BaseType_t xSemaphoreTake(SemaphoreHandle_t, TickType_t);` (always returns `pdTRUE`), `BaseType_t xSemaphoreGive(SemaphoreHandle_t);` (returns `pdTRUE`).
 - `freertos/task.h`, `nvs_flash.h`, `esp_vfs.h`, `esp_vfs_fat.h`, `esp_ota_ops.h`, `usb/usb_host.h`, `usb/cdc_acm_host.h`, `display.h`, `usb_tonex_one.h`: empty.
 - `main.h`: `#define DEBUG_LOG_MIDI(x)` → empty (used by `midi_helper.c`).
 
@@ -169,7 +169,7 @@ void test_stubs_reset(void);
 // Configuration
 void test_stubs_set_modeller_type(uint8_t type);
 void test_stubs_set_max_presets(uint8_t max_presets);
-void test_stubs_set_pc_map(const uint8_t* map);   // 128 entries
+void test_stubs_set_pc_map(const uint8_t* map, int count);   // copies min(count, 128) entries, rest zero
 void test_stubs_set_current_preset(uint32_t preset);
 
 // usb_modify_parameter(index, value)
