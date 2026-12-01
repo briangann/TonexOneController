@@ -5,3 +5,6 @@ build_distrib/temp
 
 # ignore EEZ Studio state files
 **/*.eez-project-ui-state
+
+# superpowers SDD workspace (scratch)
+.superpowers/
